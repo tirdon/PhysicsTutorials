@@ -157,6 +157,21 @@ code, kbd { font-family: var(--mono); font-size: 0.88em; }
 }
 .family-links::-webkit-scrollbar { display: none; }
 
+/* When the links do not fit, the row scrolls sideways; the kit marks the ends
+   that have more links past them (data-family-fade) and they fade out. */
+.family-links[data-family-fade="end"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.family-links[data-family-fade="start"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+.family-links[data-family-fade="start end"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
 .family-links a {
   display: block;
   padding: 6px 11px;
@@ -194,7 +209,7 @@ code, kbd { font-family: var(--mono); font-size: 0.88em; }
   .theme-toggle { margin-left: auto; }
 }
 
-/* Phones: shorten the first label so all four links fit on one row. */
+/* Phones: shorten the first label so the links fit (the row scrolls sideways if not). */
 @media (max-width: 480px) {
   .nav-long { display: none; }
   .family-links { justify-content: space-between; }

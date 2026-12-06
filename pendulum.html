@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-family-site="physics-tutorials">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,17 +15,20 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
   <link rel="stylesheet" href="assets/css/notes.css">
+  <script type="module" src="https://thiradonius.web.app/family/family.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="family-bar">
     <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
     <nav class="family-nav" aria-label="Sites">
-      <ul class="family-links">
+      <ul class="family-links" data-family-render data-family-current-href="./">
+        <template><li><a data-family-href="url" data-family-text="nav"></a></li></template>
         <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
         <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
         <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
-        <li><a href="./" aria-current="true">Tutorials</a></li>
+        <li><a href="./" aria-current="page">Tutorials</a></li>
+        <li><a href="https://tirdon.github.io/Physica/">Physica</a></li>
       </ul>
     </nav>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
@@ -114,8 +117,9 @@ const periodRatio = (theta0) => 1 / agm(1, Math.cos(theta0 / 2));</code></pre>
   <footer class="site-footer">
     <div class="inner">
       <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
-      <ul>
-        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+      <ul data-family-render data-family-home data-family-exclude="current">
+        <template><li><a data-family-href="url" data-family-text="name"></a></li></template>
+        <li data-family-keep><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
         <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
         <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
         <li><a href="https://thiradonius.web.app/">Main site</a></li>
