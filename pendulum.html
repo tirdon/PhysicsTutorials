@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The pendulum beyond small angles · Physics Tutorials</title>
+  <meta name="description" content="The exact period of a pendulum from energy conservation, an elliptic integral, and Gauss’s arithmetic–geometric mean, with a live comparison against the small-angle formula.">
+  <link rel="icon" href="assets/logo.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+  <link rel="stylesheet" href="assets/css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="family-bar">
+    <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
+    <nav class="family-nav" aria-label="Sites">
+      <ul class="family-links">
+        <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
+        <li><a href="./" aria-current="true">Tutorials</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+  </header>
+
+  <main id="main" class="page">
+    <article class="article">
+      <header class="article-header">
+        <p class="crumbs"><a href="./">Tutorials</a> / The pendulum</p>
+        <p class="eyebrow">Mechanics</p>
+        <h1 class="page-title">The pendulum beyond small angles <span class="latin">(Pendulum Simplex)</span></h1>
+        <p class="lede">Every introductory course says a pendulum’s period is 2π√(L/g), whatever the amplitude. That is only true for small swings. Here is the exact period, and how quickly the familiar formula breaks down.</p>
+        <p class="article-meta">About 8 minutes · Live figure · Simulations: <a href="https://tirdon.github.io/PhysicsSimulations/pendulum.html">Driven pendulum <span aria-hidden="true">↗</span></a></p>
+      </header>
+      <div class="prose">
+
+<h2>The equation of motion</h2>
+<p>A mass on a light rod of length \(L\) feels a restoring torque proportional to \(\sin\theta\):</p>
+$$\ddot\theta = -\frac gL\sin\theta .$$
+<p>For small angles \(\sin\theta\approx\theta\), and the equation becomes simple harmonic motion with angular frequency \(\omega_0=\sqrt{g/L}\). The period \(T_0 = 2\pi/\omega_0\) does not depend on the amplitude. Galileo noticed this isochronism; Huygens showed that for a pendulum it is only approximate.</p>
+<p><a href="https://tirdon.github.io/PhysicsProblems/">Physics Problems</a> animates exactly this small-angle case, step by step.</p>
+
+<h2>Energy gives the period</h2>
+<p>Released from rest at \(\theta_0\), conservation of energy says</p>
+$$\tfrac12 L^2\dot\theta^2 = gL(\cos\theta - \cos\theta_0).$$
+<p>Solve for \(dt\) and integrate over a quarter of a swing:</p>
+$$T = 4\sqrt{\frac{L}{2g}}\int_0^{\theta_0}\frac{d\theta}{\sqrt{\cos\theta-\cos\theta_0}} .$$
+<p>The integrand blows up at \(\theta_0\), where the pendulum momentarily stops. The substitution \(\sin(\theta/2)=k\sin\varphi\) with \(k=\sin(\theta_0/2)\) removes the singularity: using \(\cos\theta-\cos\theta_0 = 2k^2\cos^2\varphi\), the integral becomes</p>
+$$T = 4\sqrt{\frac Lg}\,K(k),\qquad K(k)=\int_0^{\pi/2}\frac{d\varphi}{\sqrt{1-k^2\sin^2\varphi}},$$
+<p>the complete elliptic integral of the first kind. Since \(K(0)=\pi/2\), vanishing amplitude gives back \(T_0\).</p>
+
+<h2>How big is the correction?</h2>
+<p>Expanding the elliptic integral in powers of the amplitude gives</p>
+$$\frac{T}{T_0} = 1 + \frac{\theta_0^2}{16} + \frac{11\,\theta_0^4}{3072} + \cdots$$
+<p>At 10° the period is 0.19 % longer than \(T_0\); at 30°, 1.7 %; at 90°, 18 %. Near 180° the pendulum balances almost upside down before falling back, and the period grows without limit.</p>
+
+<h2>Computing it in one line</h2>
+<p>Gauss found that \(K\) is tied to the arithmetic–geometric mean. Start with \(a_0=1,\ b_0=\cos(\theta_0/2)\) and repeat \(a_{n+1}=\tfrac12(a_n+b_n),\ b_{n+1}=\sqrt{a_nb_n}\). The two sequences meet at \(\mathrm{AGM}\big(1,\cos\tfrac{\theta_0}{2}\big)\), and</p>
+$$\frac{T}{T_0} = \frac{1}{\mathrm{AGM}\!\left(1,\cos\tfrac{\theta_0}{2}\right)} .$$
+<pre><code>function agm(a, b) {
+  while (Math.abs(a - b) > 1e-15 * a) [a, b] = [(a + b) / 2, Math.sqrt(a * b)];
+  return a;
+}
+const periodRatio = (theta0) => 1 / agm(1, Math.cos(theta0 / 2));</code></pre>
+<p>The convergence is quadratic: each iteration roughly doubles the number of correct digits, so a few iterations reach full double precision.</p>
+
+<h2>Watch them drift apart</h2>
+
+<figure class="figure">
+  <div class="stack">
+    <canvas id="fig-swing" class="strip" aria-label="An exact pendulum beside its small-angle approximation.">Two pendulums swinging side by side.</canvas>
+    <canvas id="fig-period" class="strip" aria-label="Period divided by the small-angle period, against amplitude.">Period against amplitude.</canvas>
+  </div>
+  <div class="figure-controls" id="fig-pendulum-controls"></div>
+  <div class="figure-bar">
+    <div id="fig-pendulum-buttons"></div>
+    <ul class="legend"><li style="--swatch: var(--accent-1)">Exact</li><li style="--swatch: var(--accent-3)">Series to θ₀⁴</li><li style="--swatch: var(--accent-2)">Small-angle</li></ul>
+  </div>
+  <div id="fig-pendulum-readout"></div>
+  <figcaption>Top: both pendulums are released together. Bottom: \(T/T_0\) against amplitude; the dot marks the chosen amplitude.</figcaption>
+</figure>
+
+<p>The left pendulum obeys the full equation, integrated with RK4; the right one follows the small-angle solution \(\theta_0\cos\omega_0t\). Released together at 60°, the exact pendulum is about 7 % slower, so after roughly seven swings it is half a period behind.</p>
+
+<div class="exercise">
+  <p><strong>Exercise.</strong> A pendulum clock keeps perfect time when it swings 5° either side. As its spring runs down, the amplitude falls to 4°. Does the clock gain or lose, and by roughly how much per day?</p>
+  <details><summary>Show the answer</summary><p>Smaller swings are quicker, so the clock gains. With \(T/T_0\approx1+\theta_0^2/16\) and angles in radians, the fractional change in period is \((0.0873^2-0.0698^2)/16\approx1.7\times10^{-4}\). Over 86 400 s that is about 15 s a day, which is why precision clocks keep their amplitude small and constant.</p></details>
+</div>
+
+<p>The <a href="https://tirdon.github.io/PhysicsSimulations/pendulum.html">driven pendulum</a> in the simulation lab adds damping and a periodic push, and becomes chaotic.</p>
+
+<h2>Further reading</h2>
+<ul class="references">
+  <li>L. D. Landau and E. M. Lifshitz, <cite>Mechanics</cite>, 3rd ed., Butterworth-Heinemann (1976), §11.</li>
+  <li>J. M. Borwein and P. B. Borwein, <cite>Pi and the AGM</cite>, Wiley (1987).</li>
+</ul>
+
+      </div>
+    <nav class="pager" aria-label="More tutorials">
+      <a class="prev" href="numerical-integration.html"><span>Previous</span><strong>Stepping through time</strong></a>
+      <a class="next" href="orbits.html"><span>Next</span><strong>Kepler orbits from Newton’s laws</strong></a>
+    </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
+      <ul>
+        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
+        <li><a href="https://thiradonius.web.app/">Main site</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/figures/pendulum.js"></script>
+</body>
+</html>

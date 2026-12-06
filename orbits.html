@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kepler orbits from Newton’s laws · Physics Tutorials</title>
+  <meta name="description" content="All three of Kepler’s laws from an inverse-square force, using conservation of angular momentum and energy and the effective potential.">
+  <link rel="icon" href="assets/logo.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+  <link rel="stylesheet" href="assets/css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="family-bar">
+    <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
+    <nav class="family-nav" aria-label="Sites">
+      <ul class="family-links">
+        <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
+        <li><a href="./" aria-current="true">Tutorials</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+  </header>
+
+  <main id="main" class="page">
+    <article class="article">
+      <header class="article-header">
+        <p class="crumbs"><a href="./">Tutorials</a> / Kepler orbits</p>
+        <p class="eyebrow">Gravitation</p>
+        <h1 class="page-title">Kepler orbits from Newton’s laws <span class="latin">(Leges Kepleri)</span></h1>
+        <p class="lede">Kepler found three rules by fitting Tycho Brahe’s observations of Mars. Newton showed that all three follow from an inverse-square force. This tutorial follows Newton’s route, letting conservation laws do most of the work.</p>
+        <p class="article-meta">About 9 minutes · Live figure · Simulations: <a href="https://tirdon.github.io/PhysicsSimulations/orbits.html">Kepler orbits <span aria-hidden="true">↗</span></a></p>
+      </header>
+      <div class="prose">
+
+<h2>Setting up</h2>
+<p>A planet orbits a star of mass \(M\) much heavier than itself, which we treat as fixed at the origin:</p>
+$$\ddot{\mathbf r} = -\frac{GM}{r^3}\,\mathbf r .$$
+<p>For comparable masses, the same equation holds for the relative position with \(GM\) replaced by \(G(M+m)\).</p>
+
+<h2>Angular momentum: the second law</h2>
+<p>The force points along \(\mathbf r\), so it exerts no torque, and the angular momentum per unit mass \(\mathbf L=\mathbf r\times\dot{\mathbf r}\) is constant. Two things follow. The motion stays in the plane perpendicular to \(\mathbf L\). And in polar coordinates \(L=r^2\dot\varphi\), so the area swept per unit time is</p>
+$$\frac{dA}{dt} = \tfrac12 r^2\dot\varphi = \frac L2 = \text{constant}.$$
+<p>That is Kepler’s second law, equal areas in equal times. It holds for any central force, not just gravity.</p>
+
+<h2>Energy and the effective potential</h2>
+<p>With the velocity split into radial and sideways parts, the energy per unit mass is</p>
+$$E = \tfrac12\dot r^2 + \underbrace{\frac{L^2}{2r^2} - \frac{GM}{r}}_{V_\text{eff}(r)} .$$
+<p>The radial motion is a one-dimensional problem in the effective potential \(V_\text{eff}\). Its centrifugal term \(L^2/2r^2\) keeps the planet away from the star. The planet can only be where \(V_\text{eff}(r)\le E\): if \(E<0\) it is trapped between two turning points \(r_\text{min}\) and \(r_\text{max}\); if \(E\ge0\) it comes in once and escapes.</p>
+
+<h2>The shape of the orbit: the first law</h2>
+<p>Substitute \(u=1/r\) and use the angle \(\varphi\) as the variable instead of time. Since \(\dot r = -L\,du/d\varphi\), the radial equation becomes</p>
+$$\frac{d^2u}{d\varphi^2} + u = \frac{GM}{L^2},$$
+<p>the equation of a harmonic oscillator with a constant push. Its solution is</p>
+$$r(\varphi) = \frac{L^2/GM}{1 + e\cos(\varphi-\varphi_0)},$$
+<p>a conic section with the star at one focus. The eccentricity follows from the energy:</p>
+$$e = \sqrt{1 + \frac{2EL^2}{(GM)^2}} .$$
+<p>\(E<0\) gives an ellipse (\(e<1\)), \(E=0\) a parabola, and \(E>0\) a hyperbola.</p>
+
+<h2>The period: the third law</h2>
+<p>An ellipse with semi-major axis \(a\) and semi-minor axis \(b=a\sqrt{1-e^2}\) has area \(\pi ab\), swept at the constant rate \(L/2\). With \(L^2=GMa(1-e^2)\),</p>
+$$T = \frac{2\pi ab}{L} = 2\pi\sqrt{\frac{a^3}{GM}} .$$
+<p>The period depends only on the size of the orbit, not its shape. A useful companion is the vis-viva equation, \(v^2 = GM\left(\frac2r-\frac1a\right)\), which gives the circular speed \(v_\text{c}=\sqrt{GM/r}\) and the escape speed \(\sqrt2\,v_\text{c}\).</p>
+
+<h2>Turning points, live</h2>
+
+<figure class="figure">
+  <div class="pair">
+    <canvas id="fig-orbit" aria-label="The orbit, with dashed circles at the turning points.">Orbit around the star.</canvas>
+    <canvas id="fig-potential" aria-label="Effective potential with the energy line.">Effective potential.</canvas>
+  </div>
+  <div class="figure-controls" id="fig-orbits-controls"></div>
+  <div class="figure-bar">
+    <div id="fig-orbits-buttons"></div>
+  </div>
+  <div id="fig-orbits-readout"></div>
+  <figcaption>Left: the orbit, with dashed circles at \(r_\text{min}\) and \(r_\text{max}\). Right: \(V_\text{eff}(r)\) in black; the orange line is the energy, and the dot is the planet’s current distance.</figcaption>
+</figure>
+
+<p>The planet starts at \(r=1\) (with \(GM=1\)) moving sideways. On the right, the energy line meets \(V_\text{eff}\) at the turning points. Slow launches fall in towards the star; at \(v_0=v_\text{c}\) the line touches the bottom of the well and the orbit is a circle; at \(\sqrt2\,v_\text{c}\) the line reaches zero and the orbit opens.</p>
+<p>The orbit is integrated with velocity Verlet, whose step shrinks near the star. A non-symplectic method such as Euler’s would make the planet spiral outwards; see <a href="numerical-integration.html">Stepping through time</a>.</p>
+
+<div class="exercise">
+  <p><strong>Exercise.</strong> Halley’s comet has \(a=17.8\) AU and \(e=0.967\). Find its period, its closest approach to the Sun, and its speed there. In units of AU and years, \(GM_\odot=4\pi^2\).</p>
+  <details><summary>Show the answer</summary><p>\(T=a^{3/2}\approx75.1\) years. Perihelion is \(r_p=a(1-e)\approx0.587\) AU, inside the orbit of Venus. Vis-viva gives \(v_p=2\pi\sqrt{2/0.587-1/17.8}\approx11.5\) AU per year, about 54.5 km/s.</p></details>
+</div>
+
+<p>Launch your own planets, and see equal areas swept in equal times, in the <a href="https://tirdon.github.io/PhysicsSimulations/orbits.html">orbit simulation</a>.</p>
+
+<h2>Further reading</h2>
+<ul class="references">
+  <li>H. Goldstein, C. Poole and J. Safko, <cite>Classical Mechanics</cite>, 3rd ed., Addison-Wesley (2002), chapter 3.</li>
+  <li>A. P. French, <cite>Newtonian Mechanics</cite>, Norton (1971).</li>
+</ul>
+
+      </div>
+    <nav class="pager" aria-label="More tutorials">
+      <a class="prev" href="pendulum.html"><span>Previous</span><strong>The pendulum beyond small angles</strong></a>
+      <a class="next" href="waves.html"><span>Next</span><strong>From beads on a string to the wave equation</strong></a>
+    </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
+      <ul>
+        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
+        <li><a href="https://thiradonius.web.app/">Main site</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/figures/orbits.js"></script>
+</body>
+</html>

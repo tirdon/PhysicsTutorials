@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From beads on a string to the wave equation · Physics Tutorials</title>
+  <meta name="description" content="Normal modes of a beaded string, the continuum limit, the leapfrog scheme, and why finite-difference waves blow up when the Courant number exceeds one.">
+  <link rel="icon" href="assets/logo.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+  <link rel="stylesheet" href="assets/css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="family-bar">
+    <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
+    <nav class="family-nav" aria-label="Sites">
+      <ul class="family-links">
+        <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
+        <li><a href="./" aria-current="true">Tutorials</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+  </header>
+
+  <main id="main" class="page">
+    <article class="article">
+      <header class="article-header">
+        <p class="crumbs"><a href="./">Tutorials</a> / The wave equation</p>
+        <p class="eyebrow">Waves</p>
+        <h1 class="page-title">From beads on a string to the wave equation <span class="latin">(Aequatio Undarum)</span></h1>
+        <p class="lede">A guitar string, a row of masses joined by springs, and the grid of a wave simulation are the same system at different resolutions. Following that thread explains where the wave equation comes from and why simulations of it can blow up.</p>
+        <p class="article-meta">About 10 minutes · Live figure · Simulations: <a href="https://tirdon.github.io/PhysicsSimulations/oscillators.html">Coupled oscillators <span aria-hidden="true">↗</span></a> · <a href="https://tirdon.github.io/PhysicsSimulations/waves.html">Ripple tank <span aria-hidden="true">↗</span></a></p>
+      </header>
+      <div class="prose">
+
+<h2>Beads on a string</h2>
+<p>Take \(N\) beads of mass \(m\), spaced \(a\) apart on a string under tension \(T\), with both ends fixed. For small sideways displacements \(y_j\), the net force on bead \(j\) comes from the slopes of the string on either side:</p>
+$$m\ddot y_j = \frac Ta\left(y_{j+1}-2y_j+y_{j-1}\right).$$
+<p>Looking for solutions in which every bead oscillates at the same frequency gives the normal modes. With fixed ends they are standing waves,</p>
+$$y_j^{(k)} = \sin\frac{jk\pi}{N+1},\qquad \omega_k = 2\omega_0\sin\frac{k\pi}{2(N+1)},\qquad \omega_0^2=\frac{T}{ma},$$
+<p>for \(k=1,\dots,N\). There are exactly as many modes as beads, and no frequency exceeds \(2\omega_0\), reached when neighbouring beads move in opposite directions. <a href="https://tirdon.github.io/PhysicsSimulations/oscillators.html">Coupled oscillators</a> in the simulation lab lets you start the string in any mode.</p>
+
+<h2>The continuum limit</h2>
+<p>Now let the spacing shrink while the mass per length \(\mu=m/a\) stays fixed. Writing \(y_j(t)=y(ja,t)\),</p>
+$$\frac{y_{j+1}-2y_j+y_{j-1}}{a^2}\ \longrightarrow\ \frac{\partial^2y}{\partial x^2},$$
+<p>and the bead equation becomes the wave equation</p>
+$$\frac{\partial^2 y}{\partial t^2} = c^2\frac{\partial^2 y}{\partial x^2},\qquad c=\sqrt{T/\mu}.$$
+<p>The modes become \(\sin(k\pi x/\ell)\) on a string of length \(\ell=(N+1)a\), with frequencies \(\omega_k = k\pi c/\ell\): the harmonic series of a musical string. For the lowest modes (\(k\ll N\)) the bead formula agrees, since \(\sin z\approx z\) for small \(z\). For short wavelengths the chain is slower than the continuum. This is <em>dispersion</em>, and it will come back.</p>
+
+<h2>Back to a grid</h2>
+<p>To simulate the wave equation we reverse the limit: sample \(y\) at grid points \(x_j=j\,\Delta x\) and times \(t_n=n\,\Delta t\), and replace both second derivatives by centred differences. The result is the leapfrog scheme</p>
+$$y_j^{n+1} = 2y_j^n - y_j^{n-1} + C^2\left(y_{j+1}^n-2y_j^n+y_{j-1}^n\right),\qquad C=\frac{c\,\Delta t}{\Delta x}.$$
+<p>The dimensionless Courant number \(C\) is the number of grid cells a wave crosses in one time step.</p>
+<pre><code>for (let j = 1; j &lt; N; j++) {
+  next[j] = 2 * y[j] - prev[j] + C * C * (y[j + 1] - 2 * y[j] + y[j - 1]);
+}
+[prev, y, next] = [y, next, prev];</code></pre>
+
+<h2>Stability: the CFL condition</h2>
+<p>Look for solutions of the scheme of the form \(y_j^n=\xi^n e^{i\kappa j\Delta x}\). Substituting gives</p>
+$$\xi + \xi^{-1} = 2 - 4C^2\sin^2\frac{\kappa\Delta x}{2}.$$
+<p>The two roots \(\xi\) multiply to 1. When the right-hand side lies between −2 and 2 they are complex conjugates with \(|\xi|=1\), and every Fourier component keeps its amplitude. That requires \(C\le1\). If \(C>1\), the shortest waves on the grid, with \(\kappa\Delta x\) near \(\pi\), get a root with \(|\xi|>1\) and grow exponentially, step after step.</p>
+<div class="callout">
+  <p><strong>The Courant–Friedrichs–Lewy condition.</strong> In one time step, the physical wave must not travel further than the numerical stencil can see: \(C\le1\) in one dimension. On a square grid in two dimensions the limit is \(C\le1/\sqrt2\), which is why the <a href="https://tirdon.github.io/PhysicsSimulations/waves.html">ripple tank</a> uses \(C=0.5\).</p>
+</div>
+<p>At exactly \(C=1\) in one dimension the scheme reproduces d’Alembert’s exact solution \(y=\tfrac12[f(x-ct)+f(x+ct)]\) at the grid points. Below 1 it is stable but dispersive: short wavelengths travel too slowly and trail behind a sharp pulse as ripples.</p>
+
+<h2>Try it</h2>
+
+<figure class="figure">
+  <canvas id="fig-string" class="strip" aria-label="A plucked string solved with finite differences and drawn over the exact solution.">A plucked string.</canvas>
+  <div class="figure-controls" id="fig-string-controls"></div>
+  <div class="figure-bar">
+    <div id="fig-string-buttons"></div>
+  </div>
+  <div id="fig-string-readout"></div>
+  <figcaption>160 grid cells between fixed ends. Orange: the leapfrog scheme. Dashed: d’Alembert’s exact solution.</figcaption>
+</figure>
+
+<p>A pulse released from rest splits into two halves that reflect, upside down, from the fixed ends. At \(C=1\) the orange curve sits exactly on the dashed exact solution. Lower \(C\) and ripples appear behind the pulses; the square pulse makes them obvious. Raise \(C\) just above 1 and within a few dozen steps a grid-scale zigzag takes over.</p>
+
+<div class="exercise">
+  <p><strong>Exercise.</strong> A guitar’s top string is 0.65 m long, under a tension of 70 N, with a mass of 0.38 g per metre. What is its fundamental frequency?</p>
+  <details><summary>Show the answer</summary><p>\(c=\sqrt{T/\mu}=\sqrt{70/0.00038}\approx429\) m/s. The fundamental has wavelength \(2\ell\), so \(f_1=c/2\ell\approx330\) Hz: the note E₄.</p></details>
+</div>
+
+<h2>Further reading</h2>
+<ul class="references">
+  <li>R. Courant, K. Friedrichs and H. Lewy, “Über die partiellen Differenzengleichungen der mathematischen Physik”, <cite>Mathematische Annalen</cite> 100, 32–74 (1928).</li>
+  <li>A. P. French, <cite>Vibrations and Waves</cite>, Norton (1971).</li>
+</ul>
+
+      </div>
+    <nav class="pager" aria-label="More tutorials">
+      <a class="prev" href="orbits.html"><span>Previous</span><strong>Kepler orbits from Newton’s laws</strong></a>
+      <a class="next" href="ising.html"><span>Next</span><strong>The Boltzmann factor and the Ising model</strong></a>
+    </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
+      <ul>
+        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
+        <li><a href="https://thiradonius.web.app/">Main site</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/figures/string.js"></script>
+</body>
+</html>

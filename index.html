@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Physics Tutorials · Thiradon Mueangmo</title>
+  <meta name="description" content="Tutorials on the physics and numerical methods behind interactive simulations: integrators, the pendulum, Kepler orbits, the wave equation, Monte Carlo and chaos.">
+  <link rel="icon" href="assets/logo.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+  <link rel="stylesheet" href="assets/css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="family-bar">
+    <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
+    <nav class="family-nav" aria-label="Sites">
+      <ul class="family-links">
+        <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
+        <li><a href="./" aria-current="true">Tutorials</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+  </header>
+
+  <main id="main" class="page">
+    <p class="eyebrow">Learn by computing</p>
+    <h1 class="page-title">Physics Tutorials <span class="latin">(Institutiones Physicae)</span></h1>
+    <p class="lede">Short, self-contained tutorials on the physics and the numerical methods behind the
+      <a href="https://tirdon.github.io/PhysicsSimulations/">simulation lab</a>. Each one derives its result, shows the code that computes it,
+      and lets you test both in a live figure.</p>
+    <div class="actions">
+      <a class="button" href="numerical-integration.html">Start with stepping through time</a>
+      <a class="text-link" href="https://tirdon.github.io/PhysicsSimulations/">Open the simulation lab <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <ol class="tutorial-list">
+      <li class="card">
+        <div class="card-body">
+          <p class="eyebrow">Numerical methods</p>
+          <h2><a class="card-link" href="numerical-integration.html">Stepping through time</a></h2>
+          <p>Euler, symplectic Euler, velocity Verlet and Runge–Kutta on the harmonic oscillator: why one makes orbits explode and another keeps them closed for ever.</p>
+          <p class="meta">About 9 minutes · Live figure</p>
+        </div>
+      </li>
+      <li class="card">
+        <div class="card-body">
+          <p class="eyebrow">Mechanics</p>
+          <h2><a class="card-link" href="pendulum.html">The pendulum beyond small angles</a></h2>
+          <p>The exact period of a pendulum from energy conservation, an elliptic integral, and Gauss’s arithmetic–geometric mean, with a live comparison against the small-angle formula.</p>
+          <p class="meta">About 8 minutes · Live figure</p>
+        </div>
+      </li>
+      <li class="card">
+        <div class="card-body">
+          <p class="eyebrow">Gravitation</p>
+          <h2><a class="card-link" href="orbits.html">Kepler orbits from Newton’s laws</a></h2>
+          <p>All three of Kepler’s laws from an inverse-square force, using conservation of angular momentum and energy and the effective potential.</p>
+          <p class="meta">About 9 minutes · Live figure</p>
+        </div>
+      </li>
+      <li class="card">
+        <div class="card-body">
+          <p class="eyebrow">Waves</p>
+          <h2><a class="card-link" href="waves.html">From beads on a string to the wave equation</a></h2>
+          <p>Normal modes of a beaded string, the continuum limit, the leapfrog scheme, and why finite-difference waves blow up when the Courant number exceeds one.</p>
+          <p class="meta">About 10 minutes · Live figure</p>
+        </div>
+      </li>
+      <li class="card">
+        <div class="card-body">
+          <p class="eyebrow">Statistical mechanics</p>
+          <h2><a class="card-link" href="ising.html">The Boltzmann factor and the Ising model</a></h2>
+          <p>From the Boltzmann factor to the Maxwell–Boltzmann distribution and the Metropolis algorithm, stepped one spin flip at a time on an Ising lattice.</p>
+          <p class="meta">About 10 minutes · Live figure</p>
+        </div>
+      </li>
+      <li class="card">
+        <div class="card-body">
+          <p class="eyebrow">Nonlinear dynamics</p>
+          <h2><a class="card-link" href="chaos.html">Chaos and the limits of prediction</a></h2>
+          <p>Sensitive dependence on initial conditions, the Lyapunov exponent, the prediction horizon, and Benettin’s method for measuring λ, live on the Lorenz system.</p>
+          <p class="meta">About 8 minutes · Live figure</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="notes">
+      <section>
+        <h2>What you need</h2>
+        <p>Calculus, Newton’s laws, and a little complex arithmetic for the stability analysis in the wave tutorial.
+          The code is JavaScript, short enough to read without knowing the language well.</p>
+      </section>
+      <section>
+        <h2>Related sites</h2>
+        <p><a href="https://tirdon.github.io/PhysicsProblems/">Physics Problems</a> works textbook problems step by step in Swift compiled to WebAssembly.
+          <a href="https://tirdon.github.io/PhysicsSimulations/">Physics Simulations</a> runs the full versions of every figure here.
+          More about me at <a href="https://thiradonius.web.app/">thiradonius.web.app</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
+      <ul>
+        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
+        <li><a href="https://thiradonius.web.app/">Main site</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/lab.js"></script>
+</body>
+</html>

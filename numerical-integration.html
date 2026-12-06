@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stepping through time · Physics Tutorials</title>
+  <meta name="description" content="Euler, symplectic Euler, velocity Verlet and Runge–Kutta on the harmonic oscillator: why one makes orbits explode and another keeps them closed for ever.">
+  <link rel="icon" href="assets/logo.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+  <link rel="stylesheet" href="assets/css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="family-bar">
+    <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
+    <nav class="family-nav" aria-label="Sites">
+      <ul class="family-links">
+        <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
+        <li><a href="./" aria-current="true">Tutorials</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+  </header>
+
+  <main id="main" class="page">
+    <article class="article">
+      <header class="article-header">
+        <p class="crumbs"><a href="./">Tutorials</a> / Stepping through time</p>
+        <p class="eyebrow">Numerical methods</p>
+        <h1 class="page-title">Stepping through time <span class="latin">(Integratio Numerica)</span></h1>
+        <p class="lede">Every simulation has to turn forces now into positions a moment later. How it makes that step decides whether a planet stays in orbit for a thousand years or spirals away after ten.</p>
+        <p class="article-meta">About 9 minutes · Live figure · Simulations: <a href="https://tirdon.github.io/PhysicsSimulations/orbits.html">Kepler orbits <span aria-hidden="true">↗</span></a> · <a href="https://tirdon.github.io/PhysicsSimulations/pendulum.html">Driven pendulum <span aria-hidden="true">↗</span></a></p>
+      </header>
+      <div class="prose">
+
+<h2>The problem</h2>
+<p>Newton’s second law is a second-order equation. Introducing the velocity turns it into two first-order ones:</p>
+$$\dot x = v,\qquad \dot v = a(x).$$
+<p>In general these cannot be solved exactly, so we take small steps of length \(h\) in time and update \((x, v)\) using only what we know at the start of each step. The test case here is the harmonic oscillator, \(a(x) = -\omega^2 x\), because its exact answer is known: the point \((x, v/\omega)\) goes around a circle for ever, and the energy</p>
+$$E = \tfrac12 v^2 + \tfrac12\omega^2x^2$$
+<p>never changes.</p>
+
+<h2>Euler’s method</h2>
+<p>The simplest idea is to assume that velocity and acceleration stay constant during the step:</p>
+$$x_{n+1} = x_n + h\,v_n,\qquad v_{n+1} = v_n + h\,a(x_n).$$
+<p>For the oscillator you can work out exactly what one step does to the energy. Substituting and expanding, the cross terms cancel and</p>
+$$E_{n+1} = (1 + h^2\omega^2)\,E_n .$$
+<p>Every step multiplies the energy by a number larger than one, however small \(h\) is. The orbit spirals outwards and the error grows exponentially in time. Halving the step only slows the disaster down.</p>
+
+<h2>A one-line fix: symplectic Euler</h2>
+<p>Update the velocity first, and use the <em>new</em> velocity to move:</p>
+$$v_{n+1} = v_n + h\,a(x_n),\qquad x_{n+1} = x_n + h\,v_{n+1}.$$
+<p>This costs the same and has the same first-order accuracy, but its long-term behaviour is completely different. For the oscillator it conserves a slightly distorted energy exactly,</p>
+$$\tilde E = \tfrac12 v^2 + \tfrac12\omega^2x^2 - \tfrac12 h\omega^2\,x v,$$
+<p>so the true energy wobbles by an amount proportional to \(h\) but never drifts. Methods with this property are called <em>symplectic</em>: they preserve the geometry of Hamiltonian mechanics (areas in phase space), and that is what keeps orbits closed.</p>
+
+<h2>Velocity Verlet</h2>
+<p>Splitting the velocity update into two half-kicks around the drift makes the method symmetric in time and second-order accurate:</p>
+$$\begin{aligned} v_{n+1/2} &= v_n + \tfrac h2\,a(x_n),\\ x_{n+1} &= x_n + h\,v_{n+1/2},\\ v_{n+1} &= v_{n+1/2} + \tfrac h2\,a(x_{n+1}). \end{aligned}$$
+<p>The force at the end of one step is the force at the start of the next, so it still needs only one force evaluation per step. Velocity Verlet (a form of the leapfrog method) is the standard choice for molecular dynamics and for orbits.</p>
+<pre><code>// One velocity Verlet step for a particle in one dimension
+function verletStep(state, h, accel) {
+  state.v += 0.5 * h * accel(state.x);
+  state.x += h * state.v;
+  state.v += 0.5 * h * accel(state.x);
+}</code></pre>
+
+<h2>Runge–Kutta</h2>
+<p>For a general system \(\dot{\mathbf y} = \mathbf f(\mathbf y, t)\), the classical fourth-order Runge–Kutta method samples the slope four times per step and takes a weighted average:</p>
+$$\begin{aligned} \mathbf k_1 &= \mathbf f(\mathbf y_n,\ t_n), & \mathbf k_2 &= \mathbf f\!\left(\mathbf y_n + \tfrac h2\mathbf k_1,\ t_n + \tfrac h2\right),\\ \mathbf k_3 &= \mathbf f\!\left(\mathbf y_n + \tfrac h2\mathbf k_2,\ t_n + \tfrac h2\right), & \mathbf k_4 &= \mathbf f(\mathbf y_n + h\mathbf k_3,\ t_n + h), \end{aligned}$$
+$$\mathbf y_{n+1} = \mathbf y_n + \tfrac h6\left(\mathbf k_1 + 2\mathbf k_2 + 2\mathbf k_3 + \mathbf k_4\right).$$
+<p>Its error over a fixed time scales as \(h^4\): halve the step and the error falls sixteen-fold. It is not symplectic, though. For the oscillator each step multiplies the energy by about \(1 - (h\omega)^6/72\), a tiny but steady loss. Over short runs, or when damping and driving dominate anyway, RK4’s accuracy wins; for very long conservative runs, a symplectic method usually does.</p>
+
+<h2>See them race</h2>
+
+<figure class="figure">
+  <div class="stack">
+    <canvas id="fig-phase" class="wide" aria-label="Phase-space paths of the oscillator for four integrators.">Four integrators in phase space.</canvas>
+    <canvas id="fig-energy" class="strip" aria-label="Energy relative to its starting value for each integrator.">Energy against step number.</canvas>
+  </div>
+  <div class="figure-controls" id="fig-integrators-controls"></div>
+  <div class="figure-bar">
+    <div id="fig-integrators-buttons"></div>
+    <ul class="legend"><li style="--swatch: var(--accent-1)">Euler</li><li style="--swatch: var(--accent-2)">Symplectic Euler</li><li style="--swatch: var(--accent-3)">Velocity Verlet</li><li style="--swatch: var(--text-primary)">RK4</li></ul>
+  </div>
+  <div id="fig-integrators-readout"></div>
+  <figcaption>The harmonic oscillator \(\ddot x=-x\) started at \(x=1,\ v=0\). Top: position against velocity; the dashed circle is the exact motion. Bottom: energy divided by its starting value.</figcaption>
+</figure>
+
+<p>Push \(h\omega\) towards 1. Euler leaves the circle within a few steps. Symplectic Euler traces a slightly tilted ellipse, which is a level curve of \(\tilde E\). Verlet stays close to the circle. RK4 hugs it so tightly that you have to wait a while to see it spiral inwards.</p>
+
+<h2>Summary</h2>
+<table>
+  <thead><tr><th>Method</th><th>Order</th><th>Force evaluations per step</th><th>Energy over long runs</th></tr></thead>
+  <tbody>
+    <tr><td>Euler</td><td>1</td><td>1</td><td>Grows exponentially</td></tr>
+    <tr><td>Symplectic Euler</td><td>1</td><td>1</td><td>Bounded oscillation</td></tr>
+    <tr><td>Velocity Verlet</td><td>2</td><td>1</td><td>Bounded oscillation</td></tr>
+    <tr><td>RK4</td><td>4</td><td>4</td><td>Slow drift</td></tr>
+  </tbody>
+</table>
+<p>In the simulation lab, the <a href="https://tirdon.github.io/PhysicsSimulations/pendulum.html">driven pendulum</a>, the <a href="https://tirdon.github.io/PhysicsSimulations/double-pendulum.html">double pendulum</a> and the <a href="https://tirdon.github.io/PhysicsSimulations/lorenz.html">Lorenz attractor</a> use RK4; <a href="https://tirdon.github.io/PhysicsSimulations/orbits.html">Kepler orbits</a> and the <a href="https://tirdon.github.io/PhysicsSimulations/oscillators.html">coupled oscillators</a> use velocity Verlet.</p>
+
+<div class="exercise">
+  <p><strong>Exercise.</strong> With Euler’s method and \(h\omega = 0.1\), how many steps does it take for the energy of an oscillator to double? About how many oscillation periods is that?</p>
+  <details><summary>Show the answer</summary><p>Each step multiplies \(E\) by 1.01, so doubling takes \(\ln 2/\ln 1.01 \approx 70\) steps. One period is \(2\pi/(h\omega) \approx 63\) steps, so the energy doubles in just over one period.</p></details>
+</div>
+
+<h2>Further reading</h2>
+<ul class="references">
+  <li>E. Hairer, C. Lubich and G. Wanner, <cite>Geometric Numerical Integration</cite>, 2nd ed., Springer (2006).</li>
+  <li>W. H. Press, S. A. Teukolsky, W. T. Vetterling and B. P. Flannery, <cite>Numerical Recipes</cite>, 3rd ed., Cambridge University Press (2007), chapter 17.</li>
+</ul>
+
+      </div>
+    <nav class="pager" aria-label="More tutorials">
+      <a class="next" href="pendulum.html"><span>Next</span><strong>The pendulum beyond small angles</strong></a>
+    </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
+      <ul>
+        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
+        <li><a href="https://thiradonius.web.app/">Main site</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/figures/integrators.js"></script>
+</body>
+</html>

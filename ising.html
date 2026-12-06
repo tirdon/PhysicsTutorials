@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Boltzmann factor and the Ising model · Physics Tutorials</title>
+  <meta name="description" content="From the Boltzmann factor to the Maxwell–Boltzmann distribution and the Metropolis algorithm, stepped one spin flip at a time on an Ising lattice.">
+  <link rel="icon" href="assets/logo.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+  <link rel="stylesheet" href="assets/css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="family-bar">
+    <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
+    <nav class="family-nav" aria-label="Sites">
+      <ul class="family-links">
+        <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
+        <li><a href="./" aria-current="true">Tutorials</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+  </header>
+
+  <main id="main" class="page">
+    <article class="article">
+      <header class="article-header">
+        <p class="crumbs"><a href="./">Tutorials</a> / The Ising model</p>
+        <p class="eyebrow">Statistical mechanics</p>
+        <h1 class="page-title">The Boltzmann factor and the Ising model <span class="latin">(Factor Boltzmannianus)</span></h1>
+        <p class="lede">Statistical mechanics replaces “where is every particle?” with “how likely is each arrangement?”. This tutorial starts from the rule that answers that question and turns it into an algorithm that can sample a magnet with 2¹⁶³⁸⁴ possible states.</p>
+        <p class="article-meta">About 10 minutes · Live figure · Simulations: <a href="https://tirdon.github.io/PhysicsSimulations/ising.html">Ising model <span aria-hidden="true">↗</span></a> · <a href="https://tirdon.github.io/PhysicsSimulations/gas.html">Gas in a box <span aria-hidden="true">↗</span></a></p>
+      </header>
+      <div class="prose">
+
+<h2>The Boltzmann factor</h2>
+<p>A system in contact with surroundings at temperature \(T\) is found in a microstate of energy \(E\) with probability</p>
+$$P = \frac{e^{-E/kT}}{Z},\qquad Z = \sum_\text{states}e^{-E/kT}.$$
+<p>Low-energy states are favoured, but at high temperature only weakly. For the velocity of one gas molecule, \(E=\tfrac12mv^2\), and the Boltzmann factor becomes the Maxwell–Boltzmann distribution. In two dimensions, counting the ring of velocities with speed \(v\) adds a factor \(2\pi v\), and after normalising</p>
+$$f(v) = \frac{mv}{kT}\,e^{-mv^2/2kT}.$$
+<p>That is the curve the <a href="https://tirdon.github.io/PhysicsSimulations/gas.html">gas simulation</a> compares its histogram with. Nothing in that simulation is told about the distribution: collisions produce it.</p>
+
+<h2>The Ising model</h2>
+<p>Put a spin \(s_i=\pm1\) on every site of a square lattice. Neighbouring spins prefer to align, and an external field \(h\) favours one direction:</p>
+$$E = -J\sum_{\langle ij\rangle}s_is_j - h\sum_i s_i,$$
+<p>where \(\langle ij\rangle\) runs over nearest-neighbour pairs. It is a cartoon of a ferromagnet, and of many other things: alloys, lattice gases, even models of opinion. Despite its simplicity it has a genuine phase transition. In zero field, Onsager showed in 1944 that below</p>
+$$kT_c = \frac{2J}{\ln(1+\sqrt2)}\approx 2.269\,J$$
+<p>the lattice magnetises spontaneously.</p>
+
+<h2>Why we cannot just add up Z</h2>
+<p>A modest \(128\times128\) lattice has \(2^{16384}\approx10^{4932}\) configurations. Instead of summing over all of them, we generate a sequence of configurations in which each appears with its Boltzmann probability, and average over the sequence. This is Markov chain Monte Carlo.</p>
+
+<h2>The Metropolis algorithm</h2>
+<p>A sufficient condition for the chain to settle into the Boltzmann distribution is <em>detailed balance</em>: between any two states, the flow one way equals the flow back,</p>
+$$P(a)\,W(a\to b) = P(b)\,W(b\to a).$$
+<p>Metropolis and colleagues (1953) satisfied it with a propose-and-accept rule. Propose flipping one randomly chosen spin, which changes the energy by</p>
+$$\Delta E = 2s_i\Big(J\sum_{j\in\text{nbrs}(i)}s_j + h\Big),$$
+<p>and accept the flip with probability</p>
+$$p = \min\!\left(1,\ e^{-\Delta E/kT}\right).$$
+<p>Moves downhill in energy are always taken; moves uphill are taken sometimes, more often at high temperature. With \(h=0\), \(\Delta E\) can only be \(-8J,-4J,0,4J\) or \(8J\), so the exponentials can be computed once and looked up.</p>
+<pre><code>function metropolisStep(spins, L, T) {          // J = k = 1, h = 0
+  const i = Math.floor(Math.random() * L * L);
+  const x = i % L, y = Math.floor(i / L);
+  const sum = spins[y * L + (x + 1) % L] + spins[y * L + (x + L - 1) % L]
+            + spins[((y + 1) % L) * L + x] + spins[((y + L - 1) % L) * L + x];
+  const dE = 2 * spins[i] * sum;
+  if (dE &lt;= 0 || Math.random() &lt; Math.exp(-dE / T)) spins[i] = -spins[i];
+}</code></pre>
+
+<h2>One move at a time</h2>
+
+<figure class="figure">
+  <canvas id="fig-lattice" class="square" aria-label="A 24 by 24 lattice of spins; the current candidate spin is outlined.">Ising lattice.</canvas>
+  <div class="figure-controls" id="fig-metropolis-controls"></div>
+  <div class="figure-bar">
+    <div id="fig-metropolis-buttons"></div>
+  </div>
+  <div id="fig-metropolis-readout"></div>
+  <figcaption>A 24 × 24 lattice with periodic edges; orange squares are up spins. The black outline marks the last candidate, green outlines its neighbours.</figcaption>
+</figure>
+
+<p>Press <em>One move</em> to see a single proposal: the outlined spin is the candidate, its four neighbours are marked in green, and the readout gives \(\Delta E\), the acceptance probability and the outcome. At low temperature a spin that agrees with all four neighbours almost never flips; at high temperature most proposals are accepted. <em>Run</em> performs one sweep (on average one proposal per spin) per frame.</p>
+
+<h2>What to look for</h2>
+<ul>
+  <li><strong>Below \(T_c\)</strong>: domains of one sign grow and merge. Started from random spins, they can take a long time to resolve, because the walls between domains move slowly.</li>
+  <li><strong>Near \(T_c\)</strong>: clusters of every size, from single spins to the whole lattice. The magnetisation fluctuates strongly and relaxes slowly, an effect called critical slowing down.</li>
+  <li><strong>Above \(T_c\)</strong>: small, short-lived clusters in a sea of noise, and zero average magnetisation.</li>
+</ul>
+<p>The <a href="https://tirdon.github.io/PhysicsSimulations/ising.html">full simulation</a> runs a 128 × 128 lattice and compares its magnetisation with Onsager’s exact result.</p>
+
+<div class="exercise">
+  <p><strong>Exercise.</strong> With \(J=k=1\) and no field, a spin agrees with all four of its neighbours. What is the probability that a proposed flip is accepted at \(T=1\)? At \(T=T_c\)?</p>
+  <details><summary>Show the answer</summary><p>Flipping it breaks four bonds, so \(\Delta E=8\). At \(T=1\), \(p=e^{-8}\approx3.4\times10^{-4}\). At \(T_c\approx2.269\), \(p=e^{-8/2.269}\approx0.029\), nearly ninety times more likely.</p></details>
+</div>
+
+<h2>Further reading</h2>
+<ul class="references">
+  <li>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, “Equation of State Calculations by Fast Computing Machines”, <cite>J. Chem. Phys.</cite> 21, 1087 (1953).</li>
+  <li>L. Onsager, “Crystal Statistics. I.”, <cite>Phys. Rev.</cite> 65, 117 (1944).</li>
+  <li>M. E. J. Newman and G. T. Barkema, <cite>Monte Carlo Methods in Statistical Physics</cite>, Oxford University Press (1999).</li>
+</ul>
+
+      </div>
+    <nav class="pager" aria-label="More tutorials">
+      <a class="prev" href="waves.html"><span>Previous</span><strong>From beads on a string to the wave equation</strong></a>
+      <a class="next" href="chaos.html"><span>Next</span><strong>Chaos and the limits of prediction</strong></a>
+    </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
+      <ul>
+        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
+        <li><a href="https://thiradonius.web.app/">Main site</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/figures/metropolis.js"></script>
+</body>
+</html>

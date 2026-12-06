@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chaos and the limits of prediction · Physics Tutorials</title>
+  <meta name="description" content="Sensitive dependence on initial conditions, the Lyapunov exponent, the prediction horizon, and Benettin’s method for measuring λ, live on the Lorenz system.">
+  <link rel="icon" href="assets/logo.png">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dreampulse/computer-modern-web-font@master/fonts.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body)"></script>
+  <link rel="stylesheet" href="assets/css/notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="family-bar">
+    <a class="family-home" href="https://thiradonius.web.app/"><img src="assets/logo.png" alt="" width="30" height="30">Thiradon Mueangmo</a>
+    <nav class="family-nav" aria-label="Sites">
+      <ul class="family-links">
+        <li><a href="https://tirdon.github.io/SwiftPortfolio/">Swift<span class="nav-long"> Portfolio</span></a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Problems</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulations</a></li>
+        <li><a href="./" aria-current="true">Tutorials</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+  </header>
+
+  <main id="main" class="page">
+    <article class="article">
+      <header class="article-header">
+        <p class="crumbs"><a href="./">Tutorials</a> / Chaos</p>
+        <p class="eyebrow">Nonlinear dynamics</p>
+        <h1 class="page-title">Chaos and the limits of prediction <span class="latin">(Chaos)</span></h1>
+        <p class="lede">The double pendulum and the Lorenz system contain no randomness: the present completely determines the future. Yet that future cannot be predicted for long. One number, the Lyapunov exponent, says how long.</p>
+        <p class="article-meta">About 8 minutes · Live figure · Simulations: <a href="https://tirdon.github.io/PhysicsSimulations/lorenz.html">Lorenz attractor <span aria-hidden="true">↗</span></a> · <a href="https://tirdon.github.io/PhysicsSimulations/double-pendulum.html">Double pendulum <span aria-hidden="true">↗</span></a></p>
+      </header>
+      <div class="prose">
+
+<h2>Sensitive dependence</h2>
+<p>In 1961 Edward Lorenz restarted a weather simulation from numbers printed to three decimal places instead of the six the computer stored. The new run tracked the old one for a while, then went its own way. The three-variable system he later distilled from such models,</p>
+$$\dot x=\sigma(y-x),\qquad \dot y=x(\rho-z)-y,\qquad \dot z=xy-\beta z,$$
+<p>with \(\sigma=10,\ \beta=8/3,\ \rho=28\), does the same: trajectories that start arbitrarily close separate until they are as far apart as two random points on the attractor. See it in the <a href="https://tirdon.github.io/PhysicsSimulations/lorenz.html">Lorenz simulation</a>, or with three <a href="https://tirdon.github.io/PhysicsSimulations/double-pendulum.html">double pendulums</a>.</p>
+
+<h2>The Lyapunov exponent</h2>
+<p>Linearise about one trajectory: a tiny separation \(\boldsymbol\delta\) obeys \(\dot{\boldsymbol\delta}=J(t)\,\boldsymbol\delta\), where \(J\) is the Jacobian matrix of the flow. Along a chaotic trajectory its length grows, on average, exponentially:</p>
+$$|\boldsymbol\delta(t)|\approx|\boldsymbol\delta_0|\,e^{\lambda t},\qquad \lambda=\lim_{t\to\infty}\frac1t\ln\frac{|\boldsymbol\delta(t)|}{|\boldsymbol\delta_0|}.$$
+<p>The largest Lyapunov exponent \(\lambda\) is positive for chaotic motion, zero on a periodic orbit, and negative when nearby trajectories converge onto a stable fixed point.</p>
+
+<h2>The prediction horizon</h2>
+<p>If we know the initial state to within \(\delta_0\) and can tolerate an error \(\Delta\), a forecast stays useful until about</p>
+$$t_\text{p}\approx\frac1\lambda\ln\frac{\Delta}{\delta_0}.$$
+<p>The logarithm is the bad news. For the Lorenz system \(\lambda\approx0.906\); measuring the initial state a million times more precisely extends the forecast by only \(\ln(10^6)/0.906\approx15\) time units, roughly twenty loops around the attractor.</p>
+
+<h2>Measuring λ</h2>
+<p>Following two nearby trajectories works only for a while: once their separation reaches the size of the attractor it stops growing. The fix, due to Benettin and colleagues, is to renormalise. Every interval \(\tau\), measure the separation \(d_k\), add \(\ln(d_k/\delta_0)\) to a running sum, and pull the second trajectory back towards the first, along the same direction, until the separation is \(\delta_0\) again. After \(n\) intervals,</p>
+$$\lambda\approx\frac{1}{n\tau}\sum_{k=1}^{n}\ln\frac{d_k}{\delta_0}.$$
+<pre><code>// every τ time units:
+const d = distance(base, shadow);
+logSum += Math.log(d / d0);
+lambda = logSum / t;
+for (let k = 0; k &lt; 3; k++) shadow[k] = base[k] + (shadow[k] - base[k]) * d0 / d;</code></pre>
+
+<h2>Live measurement</h2>
+
+<figure class="figure">
+  <div class="stack">
+    <canvas id="fig-separation" class="strip" aria-label="Separation of two nearby Lorenz trajectories on a log scale.">Separation on a log scale.</canvas>
+    <canvas id="fig-lambda" class="strip" aria-label="Running estimate of the Lyapunov exponent.">Running estimate of λ.</canvas>
+  </div>
+  <div class="figure-controls" id="fig-lyapunov-controls"></div>
+  <div class="figure-bar">
+    <div id="fig-lyapunov-buttons"></div>
+  </div>
+  <div id="fig-lyapunov-readout"></div>
+  <figcaption>Both measurements start on the attractor with \(\delta_0=10^{-8}\) and renormalise every \(\tau=0.5\). The dashed line marks the published value at \(\rho=28\).</figcaption>
+</figure>
+
+<p>The top plot follows a free pair that starts \(10^{-8}\) apart: a straight line on the log scale, then a ceiling at the size of the attractor. The bottom plot is the renormalised estimate, which settles near 0.9 at \(\rho=28\). Lower \(\rho\) to 20 and the estimate turns negative: the trajectories spiral into a fixed point and there is no chaos left to measure.</p>
+
+<h2>Chaos is not noise</h2>
+<p>Chaotic trajectories are unpredictable in detail but highly structured as a whole. They stay on the attractor, a set of zero volume with fractal dimension about 2.06 for Lorenz’s parameters, and statistics such as the long-run average of \(z\) are perfectly reproducible. Weather forecasting lives with exactly this split: tomorrow’s weather is a trajectory, while the climate is a statistic.</p>
+
+<div class="exercise">
+  <p><strong>Exercise.</strong> A forecast for the Lorenz system is good for 20 time units. How long would it be good for if the initial error were 1000 times smaller?</p>
+  <details><summary>Show the answer</summary><p>The horizon grows by \(\ln(1000)/\lambda\approx6.9/0.906\approx7.6\) time units, to about 28. Three more digits of precision buy less than half as much time again.</p></details>
+</div>
+
+<h2>Further reading</h2>
+<ul class="references">
+  <li>E. N. Lorenz, “Deterministic Nonperiodic Flow”, <cite>J. Atmos. Sci.</cite> 20, 130 (1963).</li>
+  <li>G. Benettin, L. Galgani, A. Giorgilli and J.-M. Strelcyn, “Lyapunov characteristic exponents for smooth dynamical systems and for Hamiltonian systems”, <cite>Meccanica</cite> 15, 9 (1980).</li>
+  <li>S. H. Strogatz, <cite>Nonlinear Dynamics and Chaos</cite>, 2nd ed., Westview (2015), chapter 9.</li>
+</ul>
+
+      </div>
+    <nav class="pager" aria-label="More tutorials">
+      <a class="prev" href="ising.html"><span>Previous</span><strong>The Boltzmann factor and the Ising model</strong></a>
+    </nav>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Physics Tutorials by <a href="https://thiradonius.web.app/">Thiradon Mueangmo</a> · released into the public domain</p>
+      <ul>
+        <li><a href="https://github.com/tirdon/PhysicsTutorials">Source on GitHub</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsSimulations/">Simulation lab</a></li>
+        <li><a href="https://tirdon.github.io/PhysicsProblems/">Worked problems</a></li>
+        <li><a href="https://thiradonius.web.app/">Main site</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/js/figures/lyapunov.js"></script>
+</body>
+</html>
